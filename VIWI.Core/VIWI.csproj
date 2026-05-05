@@ -101,7 +101,8 @@
 	  <Folder Include="Modules\Workshoppa\GameData\" />
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Include="Pictomancy" Version="0.0.5" />
+	  <PackageReference Include="Pictomancy" Version="1.0.3" />
+	  <PackageReference Update="DotNet.ReproducibleBuilds" Version="2.0.2" />
 	</ItemGroup>
 
 </Project>

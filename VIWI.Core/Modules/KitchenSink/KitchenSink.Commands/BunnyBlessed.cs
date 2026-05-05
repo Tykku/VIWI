@@ -46,7 +46,7 @@ internal sealed class BunnyBlessed : IDisposable
 		_commandManager = commandManager;
 		_chatGui = chatGui;
 		_objectTable = objectTable;
-		PictoService.Initialize(pluginInterface);
+		PctService.Initialize(pluginInterface);
 		_clientState.TerritoryChanged += OnTerritoryChanged;
 		_pluginInterface.UiBuilder.Draw += Draw;
         _framework.Update += OnFrameworkUpdate;
@@ -85,7 +85,7 @@ internal sealed class BunnyBlessed : IDisposable
 		{
 			return;
 		}
-		PctDrawList val = PictoService.Draw((ImDrawListPtr?)null, (PctDrawHints?)null)!;
+		PctDrawList val = PctService.Draw((ImDrawListPtr?)null, (PctDrawHints?)null)!;
 		try
 		{
 			if (val == null)
@@ -186,7 +186,7 @@ internal sealed class BunnyBlessed : IDisposable
         _framework.Update -= OnFrameworkUpdate;
         _clientState.TerritoryChanged -= OnTerritoryChanged;
 		_pluginInterface.UiBuilder.Draw -= Draw;
-		PictoService.Dispose();
+		PctService.Dispose();
 	}
 
 	static BunnyBlessed()

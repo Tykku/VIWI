@@ -214,93 +214,35 @@ namespace VIWI.UI.Windows
                 ImGui.SetTooltip("Support Vera and the development of VIWI ♥\nOpens Kofi in your browser.");
         }
 
-        private string _passkeyInput = string.Empty;
-        private string _passkeyStatus = string.Empty;
-        private const string PasskeyHash1 = "0d2ca3afc299c9adec3c2e3bb52b229c768a52051f20f87f2ad81c1b329fda0a";
-        private const string PasskeyHash2 = "65957907ff7279ae6160476cab6e59f3e810622a51a07ff34cff3440fb79ffd7";
-        private Vector4 _passkeyStatusColor = Vector4.One;
         private void DrawPasskeyField()
         {
             ImGuiHelpers.ScaledDummy(4f);
 
-            var hint = string.IsNullOrEmpty(_passkeyStatus) ? "Passkey" : _passkeyStatus;
-
-            if (!string.IsNullOrEmpty(_passkeyStatus))
-                ImGui.PushStyleColor(ImGuiCol.TextDisabled, _passkeyStatusColor);
+            int current = _config.SillyMode ? 2 : _config.Unlocked ? 1 : 0;
+            string[] labels = ["Locked", "Unlocked", "♥ Silly ♥"];
 
             ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
-            bool submitted = ImGui.InputTextWithHint("##viwi_passkey", hint, ref _passkeyInput, 128, ImGuiInputTextFlags.EnterReturnsTrue);
-
-            if (!string.IsNullOrEmpty(_passkeyStatus))
-                ImGui.PopStyleColor();
-
-            if (ImGui.IsItemHovered())
-                ImGui.SetTooltip("Press Enter to submit.");
-            if (!string.IsNullOrEmpty(_passkeyStatus) && ImGui.IsItemActive() && ImGui.IsItemEdited())
+            if (ImGui.Combo("##viwi_unlock", ref current, labels, labels.Length))
             {
-                _passkeyStatus = string.Empty;
-                _passkeyStatusColor = Vector4.One;
-            }
-            if (submitted)
-            {
-                var attempt = _passkeyInput;
-                _passkeyInput = string.Empty;
-                var result = IsPasskeyValid(attempt);
-                switch (result)
+                switch (current)
                 {
-                    case 1:
-                    {
-                        _passkeyStatus = "Unlocked!";
-                        _passkeyStatusColor = new Vector4(0.3f, 1f, 0.3f, 1f);
-                        _config.Unlocked = true;
-                        _config.Save();
-                        break;
-                    }
-                    case 2:
-                    {
-                        _passkeyStatus = "♥Unlocked♥";
-                        _passkeyStatusColor = new Vector4(1f, 0.3f, 0.8f, 1f);
-                        _config.SillyMode = true;
-                        _config.Save();
-                        break;
-                    }
                     case 0:
-                    {
-                        _passkeyStatus = "Incorrect passkey.";
-                        _passkeyStatusColor = new Vector4(1f, 0.3f, 0.3f, 1f);
+                        _config.Unlocked = false;
+                        _config.SillyMode = false;
                         break;
-                    }
+                    case 1:
+                        _config.Unlocked = true;
+                        _config.SillyMode = false;
+                        break;
+                    case 2:
+                        _config.Unlocked = false;
+                        _config.SillyMode = true;
+                        break;
                 }
-            }
-            //For Testing
-            /*if (_config.FeaturesUnlocked && ImGui.Button("Lock"))
-            {
-                _config.FeaturesUnlocked = false;
                 _config.Save();
-
-                _passkeyStatus = "Locked.";
-                _passkeyStatusColor = new Vector4(0.7f, 0.7f, 0.7f, 1f);
-            }*/
+            }
 
             ImGuiHelpers.ScaledDummy(4f);
-        }
-        private static int IsPasskeyValid(string attempt)
-        {
-            var normalized = attempt.Trim().ToLowerInvariant();
-            var hash = ComputeSha256(normalized);
-            if (hash == PasskeyHash1) return 1;
-            if (hash == PasskeyHash2) return 2;
-            return 0;
-        }
-        private static string ComputeSha256(string input)
-        {
-            if (string.IsNullOrEmpty(input))
-                return string.Empty;
-
-            using var sha = System.Security.Cryptography.SHA256.Create();
-            var bytes = System.Text.Encoding.UTF8.GetBytes(input);
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToHexString(hash).ToLowerInvariant();
         }
     }
 }
